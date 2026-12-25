@@ -1,0 +1,3 @@
+| Date | Decision | Why | Source | Status |
+| --- | --- | --- | --- | --- |
+| 25 Dec 2026 | GPT-6.3 Astra builds and independently verifies through ChatGPT/Codex only, zero Claude. Fresh threads share no context. Read the Kanban first, maintain the lane handoff and include the lane/model footer. Apply Rule 0e, a deterministic pre-PR command, a repro or failing test for every finding and real-app before/after UI proof. | A verifier can reproduce each claim from a clean base and judge what the user sees. | Vikas, 25 Dec 2026 · PR #191 · [pipeline](../PIPELINE_PRINCIPLES.md) | proposed (PR #191), in force on merge |

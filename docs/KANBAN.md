@@ -29,7 +29,7 @@ or speak a question, see the pointer land on the right thing and stop Boo immedi
 | --- | --- | --- |
 | 1 · Independent verification | [#189 hanging panel](https://github.com/vikas53953/bluey/pull/189) · `6ee6d4b0a8a86554abb7d5d96deee1da7b72b949` | Report exact-head evidence and any reproducible failures. |
 | 2 · Independent verification | [#190 notch words](https://github.com/vikas53953/bluey/pull/190) · `2c7706ebd94dce2da13230cabe91d8fad198a0a1` | Check the delta over #189 and recheck after retargeting. |
-| 3 · Documentation | Astra pipeline, this board and the [PC script](verification/batch1-pc-script.md) | Independent review pending. Keep the owner result open. |
+| 3 · Documentation | [#191](https://github.com/vikas53953/bluey/pull/191) · Astra pipeline, this board and the [PC script](verification/batch1-pc-script.md) | [Handoff](handoff/191.md) · See PR for the current SHA and checks. Independent review and owner test pending. |
 | 4 · Triage | Open PRs and Sprint 1 dependencies | Return the disposition of each PR and a proposal for parallel Sprint 2 work. |
 
 ## Blocked / needs Vikas
