@@ -54,6 +54,9 @@ jobs:
       - name: Build
         run: dotnet build Boo.sln -c Release --no-restore -bl:artifacts/binlog/build.binlog
 
+      - name: Offscreen WPF panel layout (mock)
+        run: dotnet run --project tools/Boo.PanelProbe -c Release
+
       # BOO-CASS-001 (docs/quality/cassettes.md): replay the OpenAI cassettes (recorded replies and the hand-made bad-day
       # set, with their latency and injected faults) through Boo's real OpenAI client. MOCK evidence: no key, no network;
       # it never replaces the live-ai-smoke run. Both test gates must see every test run. The recorder (not in Boo.sln,

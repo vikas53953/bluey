@@ -39,6 +39,8 @@ public partial class MainWindow
     private void RenderSources(AssistantReply reply, bool research)
     {
         SourceLinksList.Children.Clear();
+        SourcesScroll.ScrollToTop();
+        SourcesLabel.Visibility = Visibility.Collapsed;
         IReadOnlyList<SourceLink> sources = reply.Sources;
         if (research)
         {

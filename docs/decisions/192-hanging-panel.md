@@ -1,0 +1,4 @@
+| Date | Decision | Why | Source | Status |
+| --- | --- | --- | --- | --- |
+| 22 Nov 2026 | Keep the Living Ink eyes above one sheet with Home, Chat and Settings. Hover opens it after 350 ms and leaving folds it. A deliberate open stays up. A resizable chat opens on request. | The eyes remain visible and every feature has a view in the same companion window. | Vikas's panel-only decision on 22 Nov 2026, 17:36 UTC, carried forward from #189 | Proposed in #192 |
+| 25 Dec 2026 | Keep the normal 420 × 330 sheet. Give pending reviews up to 520 DIP of height, keep their buttons outside the scroll area and bound docking by the selected monitor's work area. | Long references and action details must leave the answer and controls reachable. | #189 review and `tools/Boo.PanelProbe` (mock) | Proposed in #192 |
