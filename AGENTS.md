@@ -1,5 +1,22 @@
 # Agent instructions for Boo (vikas53953/bluey)
 
+**Read [docs/KANBAN.md](docs/KANBAN.md) first**, before starting any work. Check your lane, dependencies and
+the current base. Follow [the pipeline](docs/PIPELINE_PRINCIPLES.md). At each change of state, update your lane
+and handoff with the PR, exact revision, evidence, blocker and next action. Read-only reviewers report the update
+to the board keeper without changing the head under review.
+
+## GPT-6.3 Astra only · 25 Dec 2026
+
+- ChatGPT/Codex only, zero Claude. Use separate fresh GPT-6.3 Astra threads for building and independent verification
+  with zero shared conversation context. Never grade your own work. Give the verifier the task, SHA and raw evidence.
+- **Rule 0e · Isolate.** Each change starts in a fresh worktree on a new branch cut directly from a freshly fetched
+  `origin/lane/face`. Verify the clean tree and matching SHAs. Never stack without Vikas's explicit approval.
+- Before opening a PR, run [one deterministic command](docs/PIPELINE_PRINCIPLES.md#before-opening-a-pr) on the
+  committed head. Every review finding needs a concrete repro or failing test. UI changes need inspected real-app
+  before/after visual and behavioral evidence at both SHAs.
+- End every commit message, PR body, review and handoff report with `Lane: <lane> | Model: codex/gpt-6.3-astra`.
+  Replace `<lane>` with your assignment, for example `Lane-3`. Keep machine-parsed verdicts on their own lines.
+
 Boo is a .NET 10 / WPF Windows app: a hidden top-centre notch with eyes that wakes on hover or Ctrl+Alt+B, with typed
 and voice chat, screen explain (pointer + ring), research with sources, permissioned actions with Undo, and focus
 sessions. These rules apply to every agent working in this repository.
@@ -15,7 +32,8 @@ sessions. These rules apply to every agent working in this repository.
    commit SHA). Look at the screenshots before claiming anything.
 3. Every claim in a report or PR body is labelled **live / mock / manual / UNVERIFIED**. No run link = UNVERIFIED.
 4. If the live run cannot happen (no key, no runner), report **BLOCKED** in plain words. Never green.
-5. How: the `verify-boo` skill (`.claude/skills/verify-boo/SKILL.md`). What proves each feature:
+5. Codex/Astra reads [verify-boo](.claude/skills/verify-boo/SKILL.md) directly. CI uses that directory.
+   What proves each feature:
    `docs/FEATURE_MAP.md`. When a feature changes, its map row and live journey change in the same PR, and
    `.claude/skills/verify-boo/scripts/Test-FeatureMap.ps1` must pass.
 

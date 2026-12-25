@@ -1,13 +1,13 @@
 # Boo — project handoff
 
-**Read this first.** It is written so that any agent or person can pick up the project cold. Every fact here comes
-from the repository, its pull requests or its Actions runs, with a link. Anything not proven is marked **UNVERIFIED**.
+**Start with [the Kanban](docs/KANBAN.md)** for current assignments, blockers and the Batch 1 PC check.
+Then read [AGENTS.md](AGENTS.md) and [the pipeline](docs/PIPELINE_PRINCIPLES.md). The snapshot below is historical.
 
 
-Status last updated: **13 Nov 2026**; PR #46 synced after PR #47 merged, onto lane/face `2fa2064f7f5302a44581da276295349644ab3fec`. Exact-head QA pending in PR #46.
+Historical snapshot from **13 Nov 2026** at `2fa2064f7f5302a44581da276295349644ab3fec` after #47 merged.
 
-**Keep it true.** Every PR must update the [Current status](#7-current-status) section of this file and add any new
-decision to [docs/DECISIONS.md](docs/DECISIONS.md). See [CONTRIBUTING.md](CONTRIBUTING.md).
+**Keep it true.** Update your Kanban lane and use [handoff](docs/handoff/) and [decision](docs/decisions/)
+fragments under rule 12. Leave the shared tables frozen.
 
 
 ---
@@ -137,8 +137,7 @@ screenshot a key; logs record lengths only.
 
 - **`lane/face`** is the integration branch. Feature and fix branches open PRs **into `lane/face`**.
 - **`main`** receives `lane/face` through **PR #3** only. This is a convention: protection does not require a PR.
-- `claude/project-thread-*` and `lane/pointer` are old lane branches; their content is already in `lane/face`.
-  (`claude/project-thread-549bgh` was squash-merged as PR #4 `384241a`, so its own commit SHAs are not in lane/face.)
+- Check each legacy branch against the integration history. A branch name alone cannot establish that it merged.
 - A PR must be **up to date** with its base to merge. After every merge into `lane/face`, the other open PRs show
   BEHIND and need a sync (see section 7).
 - Branch protection, set 12 Nov on **both `lane/face` and `main`** (read back from the API):
@@ -161,10 +160,11 @@ screenshot a key; logs record lengths only.
 
 ## 5. Vikas's pipeline (rules every agent follows)
 
-The principles behind these rules (and the merge, spend and spare-capacity rules) are in
-`docs/PIPELINE_PRINCIPLES.md`. Read it first.
+The [25 Dec 2026 pipeline](docs/PIPELINE_PRINCIPLES.md) applies to every lane. GPT-6.3 Astra only
+(ChatGPT/Codex, zero Claude). Include the required lane and model footer after the verdict.
 
-1. **Branch + PR only.** Work on a new branch off `origin/lane/face`; open one PR into `lane/face`.
+1. **Rule 0e · Isolate.** Fresh worktree and new branch directly from updated `origin/lane/face`. Stacking needs
+   Vikas's explicit approval. Run the deterministic check before opening one PR into `lane/face`.
 2. **Tests first, frozen.** Everything under `tests/` (plus `docs/verification/acceptance-*.md`,
    `docs/verification/public-contracts.md`, `src/Boo.Core/Contracts.cs`) is a frozen oracle, hashed in
    `docs/verification/test-oracle.json` and checked by CI (`python -I scripts/test_oracle.py`).
@@ -173,12 +173,14 @@ The principles behind these rules (and the merge, spend and spare-capacity rules
      the change must be reviewed. Never weaken a frozen test.
 3. **No skipped tests.** `scripts/test_gate.py` fails on `Skip =`, empty test files, projects with no tests, and any
    run with zero or skipped tests. A missing-key test fails; it never skips to green.
-4. **No self-grading.** After building, a **separate, fresh reviewer agent** (no shared context) checks the work and
-   every claim against raw logs. Fix what it finds, then get a fresh review again.
+4. **No self-grading.** A fresh Astra thread with zero shared context independently checks the builder's output
+   against raw evidence. Each finding needs a concrete repro or failing test. For UI changes inspect real-app
+   before/after screenshots and behavior. Repeat independent verification on a changed head.
 5. **Live real-key round trip.** A mock-only green is a false green. Run `live-ai-smoke` with the real
    `BOO_LIVE_OPENAI_KEY` on the PR branch. If it cannot run, report **BLOCKED**, never green.
 6. **Evidence table in the PR.** Every check or feature is marked **mock** / **live** / **manual** / **UNVERIFIED**,
-   with a run link. No run link = UNVERIFIED. End with one line: `QA PASS — <full head SHA>` or `QA FAIL — <SHA>`.
+   with a run link. No run link = UNVERIFIED. The independent QA verdict gets its own line before the footer,
+   `QA PASS — <full head SHA>` or `QA FAIL — <SHA>`.
 7. **Never capture the owner's real screen.** Screenshots only of a test window, a VM or CI runner, or Boo's own
    offscreen renders. Enforced in code since PR #18: the FlaUI fixtures copy the whole desktop only on a GitHub-hosted
    runner and never in the live smoke (`BOO_CAPTURE_SCOPE=boo-windows`); anywhere else they draw Boo's own windows

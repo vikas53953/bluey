@@ -95,7 +95,16 @@ Status words: **in force** (applies on `lane/face`), **proposed** (in an open PR
 
 ## Detailed decision records
 
-Longer records with full evidence, copied verbatim from PR #12. Each also has a row in the table above.
+### 25 Dec 2026 · Astra builds and independently verifies
+
+Vikas chose GPT-6.3 Astra through ChatGPT/Codex only, with zero Claude. Separate fresh threads share no conversation
+context. The verifier reproduces results from the committed output. [Rule 0e and the evidence requirements](PIPELINE_PRINCIPLES.md)
+cover isolation, the one-command check, reproducible findings, real-app UI comparisons and the lane/model footer.
+[The Kanban](KANBAN.md) is the first read and the source of current assignments and handoffs.
+
+### Historical context for the two PR #12 records below
+
+These records are copied verbatim from PR #12. Each also has a row in the table above.
 Update (13 Nov): the notch memory guard has since run in CI and passed (windows-ci on `8474556`, run 43287434389).
 
 ### D-2026-11-12-notch-software-drawing: the notch window draws in software
