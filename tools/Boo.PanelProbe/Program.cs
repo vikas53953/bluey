@@ -100,6 +100,7 @@ internal static class Program
         window.ShowView(PanelView.Chat);
         Layout();
         Snapshot("review");
+        Check(transcript.ActualHeight >= 64, $"8 sources during docked review, transcript {transcript.ActualHeight:F1} DIP");
         var details = Get<ScrollViewer>("ReviewScroll");
         Check(window.Height > 330 && details.ViewportHeight > 0 && details.ScrollableHeight > 0,
             $"docked review {window.Height:F1} DIP, scrollable details viewport {details.ViewportHeight:F1} DIP");

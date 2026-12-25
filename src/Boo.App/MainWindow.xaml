@@ -233,7 +233,7 @@
                                         <Setter Property="Height" Value="0" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Visibility, ElementName=ActionPreview}" Value="Visible">
-                                                <Setter Property="Height" Value="2*" />
+                                                <Setter Property="Height" Value="1.25*" />
                                                 <Setter Property="MinHeight" Value="100" />
                                             </DataTrigger>
                                         </Style.Triggers>
