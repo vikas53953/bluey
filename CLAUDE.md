@@ -1,9 +1,6 @@
-# Claude Code instructions for Boo
+# Boo agent policy
 
-The rules for every agent in this repository are in AGENTS.md, imported here so Claude Code and other agents follow
-the same ones:
+**GPT-6.3 Astra only, through ChatGPT/Codex. Zero Claude.** Claude agents must stop here.
 
-@AGENTS.md
-
-Claude-specific: use the project skill `verify-boo` (`.claude/skills/verify-boo/SKILL.md`) before calling any Boo
-feature or fix done, and whenever a feature is added or changed.
+Astra agents read [the Kanban](docs/KANBAN.md) first, then [AGENTS.md](AGENTS.md).
+The legacy path [verify-boo](.claude/skills/verify-boo/SKILL.md) stays in place for CI and Codex.
