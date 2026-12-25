@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Boo.Core;
 using Button = System.Windows.Controls.Button;
@@ -154,12 +155,13 @@ public partial class MainWindow
         {
             if (child is Button other)
             {
-                other.Tag = ReferenceEquals(other, button) ? "Active" : other.Tag;
+                Selector.SetIsSelected(other, ReferenceEquals(other, button));
             }
         }
         if (FindName(target) is FrameworkElement heading)
         {
-            heading.BringIntoView();
+            var content = (FrameworkElement)SettingsScroll.Content;
+            SettingsScroll.ScrollToVerticalOffset(heading.TranslatePoint(new Point(), content).Y);
         }
     }
 
@@ -235,7 +237,8 @@ public partial class MainWindow
         var scale = TextScale.IsScaled(_appliedTextScale) ? _appliedTextScale : 1.0;
         var (width, height) = _view == PanelView.Settings
             ? (SettingsDockedWidth, SettingsDockedHeight)
-            : (DockedWidth, DockedHeight);
+            : (DockedWidth, _view == PanelView.Chat && ActionPreview.Visibility == Visibility.Visible
+                ? SettingsDockedHeight : DockedHeight);
         var work = SystemParameters.WorkArea;
         Width = Math.Min(width * scale, Math.Max(MinWidth, work.Width));
         Height = Math.Min(height * scale, Math.Max(MinHeight, work.Height));
@@ -246,16 +249,14 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Where a docked panel goes: horizontally centred on the selected display (the notch is centred there too) with
-    /// its top edge on the screen top, pushed down by the notch offset the user chose. Physical pixels in, DIP out.
+    /// Follow the notch offset down from the usable top edge, stopping before the taskbar.
+    /// Work area and return value are physical pixels. The requested size and offset are DIPs.
     /// </summary>
-    internal static RectD DockedPlacement(RectD screenPixelBounds, double scale, double verticalOffsetDip, double widthDip, double heightDip)
+    internal static RectD DockedPlacement(RectD work, double scale, double verticalOffsetDip, double widthDip, double heightDip)
     {
-        var width = widthDip * scale;
-        var height = heightDip * scale;
-        var left = screenPixelBounds.X + (screenPixelBounds.Width - width) / 2;
-        var top = screenPixelBounds.Y + verticalOffsetDip * scale;
-        return MonitorLayout.SnapToPixels(new RectD(left, top, width, height));
+        var bounds = MonitorLayout.CenterInWorkArea(work, widthDip, heightDip, scale).PhysicalBounds;
+        var offset = Math.Clamp(verticalOffsetDip * scale, 0, work.Height - bounds.Height);
+        return MonitorLayout.SnapToPixels(bounds with { Y = work.Y + offset });
     }
 
     private void TopBar_OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)

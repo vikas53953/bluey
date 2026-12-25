@@ -260,6 +260,9 @@ public sealed class LiveJourneyTests : IClassFixture<LiveAppFixture>
                 _output.WriteLine($"Could not scroll the source links into view: {ex.Message}");
             }
             _boo.CaptureScreen("j4-research-sources");
+            var transcript = Find(panel, "TranscriptList").BoundingRectangle;
+            Assert.True(transcript.Height >= 48 && panel.BoundingRectangle.Contains(transcript),
+                $"Research answer lost its viewport with {links.Count} sources: {transcript} in {panel.BoundingRectangle}.");
             _boo.WriteObservation("j4-research", $"links({links.Count})={string.Join(" | ", links)}\nsourceStatus='{sourceStatus}'\nlastReply='{Shorten(BooRows(panel).LastOrDefault(), 600)}'");
             Assert.DoesNotContain("No sources were returned", sourceStatus, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain(links, l => l.Contains("QA source", StringComparison.Ordinal) || l.Contains("example.com", StringComparison.OrdinalIgnoreCase));
@@ -291,6 +294,7 @@ public sealed class LiveJourneyTests : IClassFixture<LiveAppFixture>
             _boo.WaitFor(() => Visible(TryFind(panel, "ActionPreview")), AnswerTimeout, "the Review action card");
             var preview = NameOfId(panel, "ActionPreviewText");
             _boo.CaptureScreen("j5-apply-preview");
+            AssertReviewControlsInPanel(panel);
             Assert.Null(Visible(TryFind(panel, "ActionBlockedReason")));
             Thread.Sleep(3000);
             Assert.False(File.Exists(file), "The file appeared before Approve was pressed.");
@@ -305,6 +309,7 @@ public sealed class LiveJourneyTests : IClassFixture<LiveAppFixture>
             _boo.WaitFor(() => Visible(TryFind(panel, "ActionPreview")), UiTimeout, "the Undo review card");
             var undoPreview = NameOfId(panel, "ActionPreviewText");
             _boo.CaptureScreen("j5-undo-preview");
+            AssertReviewControlsInPanel(panel);
             Assert.True(File.Exists(file), "Undo changed the file before Approve was pressed.");
             Find(panel, "ApproveButton").AsButton().Invoke();
             Assert.True(BooAppFixture.WaitUntil(() => !File.Exists(file), UiTimeout),
@@ -442,6 +447,17 @@ public sealed class LiveJourneyTests : IClassFixture<LiveAppFixture>
     {
         try { return element.Properties.ItemStatus.ValueOrDefault ?? string.Empty; }
         catch (Exception) { return string.Empty; }
+    }
+
+    private void AssertReviewControlsInPanel(Window panel)
+    {
+        foreach (var id in new[] { "ApproveButton", "CancelButton", "InputBox", "TalkButton" })
+        {
+            var control = Find(panel, id);
+            var bounds = control.BoundingRectangle;
+            Assert.True(!control.IsOffscreen && bounds.Width > 0 && bounds.Height > 0 && panel.BoundingRectangle.Contains(bounds),
+                $"{id} is clipped or missing: {bounds} in {panel.BoundingRectangle}.");
+        }
     }
 
     private void Ask(Window panel, string text)

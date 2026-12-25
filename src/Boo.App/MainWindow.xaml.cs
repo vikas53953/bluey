@@ -542,11 +542,10 @@ public partial class MainWindow : Window
             Height = Math.Min(Height, maxHeightDip);
         }
 
+        var workArea = new RectD(work.Left, work.Top, work.Width, work.Height);
         var placement = _mode == PanelMode.Docked
-            ? DockedPlacement(new RectD(screen.Bounds.Left, screen.Bounds.Top, screen.Bounds.Width, screen.Bounds.Height),
-                scale, OffsetSlider.Value, Width, Height)
-            : MonitorLayout.CenterInWorkArea(
-                new RectD(work.Left, work.Top, work.Width, work.Height), Width, Height, scale).PhysicalBounds;
+            ? DockedPlacement(workArea, scale, OffsetSlider.Value, Width, Height)
+            : MonitorLayout.CenterInWorkArea(workArea, Width, Height, scale).PhysicalBounds;
         var handle = new WindowInteropHelper(this).Handle;
         if (handle == IntPtr.Zero || WindowState == WindowState.Maximized)
         {
@@ -1111,6 +1110,8 @@ public partial class MainWindow : Window
         ActionBlockedReason.Visibility = preview.CanApprove ? Visibility.Collapsed : Visibility.Visible;
         ApproveButton.IsEnabled = preview.CanApprove && !_approvalInFlight;
         ActionPreview.Visibility = Visibility.Visible;
+        ReviewScroll.ScrollToTop();
+        ApplyPanelSize();
         StatusText.Text = preview.CanApprove
             ? "Review the exact target and values before Boo can act."
             : "This action cannot run. Review the reason or cancel it.";
@@ -1282,7 +1283,11 @@ public partial class MainWindow : Window
 
     private void ClearActionPreview()
     {
-        ActionPreview.Visibility = Visibility.Collapsed;
+        if (ActionPreview.Visibility == Visibility.Visible)
+        {
+            ActionPreview.Visibility = Visibility.Collapsed;
+            ApplyPanelSize();
+        }
         ActionPreview.DataContext = null;
         ActionPreviewText.Text = string.Empty;
         ActionBlockedReason.Text = string.Empty;
@@ -2303,6 +2308,7 @@ public partial class MainWindow : Window
         var line = new TextBlock
         {
             FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
+            TextWrapping = TextWrapping.Wrap,
             FontSize = 12,
             Margin = new Thickness(0, 0, 0, 4)
         };

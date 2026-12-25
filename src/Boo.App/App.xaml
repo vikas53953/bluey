@@ -210,7 +210,7 @@
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="{DynamicResource BooPanelRaised}" />
                 </Trigger>
-                <Trigger Property="Tag" Value="Active">
+                <Trigger Property="Selector.IsSelected" Value="True">
                     <Setter Property="Background" Value="{DynamicResource BooPanelRaised}" />
                 </Trigger>
             </Style.Triggers>

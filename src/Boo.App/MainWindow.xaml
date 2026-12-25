@@ -226,7 +226,20 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
+                            <!-- Keep the composer outside the scrolling review, even in a short window. -->
+                            <RowDefinition MaxHeight="260">
+                                <RowDefinition.Style>
+                                    <Style TargetType="RowDefinition">
+                                        <Setter Property="Height" Value="0" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Visibility, ElementName=ActionPreview}" Value="Visible">
+                                                <Setter Property="Height" Value="2*" />
+                                                <Setter Property="MinHeight" Value="100" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </RowDefinition.Style>
+                            </RowDefinition>
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
@@ -328,34 +341,45 @@
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
-                                <StackPanel Grid.Row="2">
-                                    <TextBlock x:Name="SourcesLabel" Text="Sources" Foreground="{DynamicResource BooMuted}" FontFamily="{StaticResource BooFont}" FontSize="11"
-                                               Margin="2,4,0,2" Visibility="Collapsed" />
-                                    <StackPanel x:Name="SourceLinksList" />
-                                    <TextBlock x:Name="SourceStatusText" Visibility="Collapsed" Margin="2,2,0,0"
-                                               Foreground="{DynamicResource BooMuted}" FontSize="11" TextWrapping="Wrap"
-                                               AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                                    <TextBlock x:Name="AnnotationDetail" Visibility="Collapsed" Margin="2,4,0,0"
-                                               Foreground="{DynamicResource BooMuted}" FontSize="11" TextWrapping="Wrap"
-                                               AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
-                                               AutomationProperties.LiveSetting="Polite" />
-                                </StackPanel>
+                                <ScrollViewer x:Name="SourcesScroll" Grid.Row="2" MaxHeight="48"
+                                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel>
+                                        <TextBlock x:Name="SourcesLabel" Text="Sources" Foreground="{DynamicResource BooMuted}" FontFamily="{StaticResource BooFont}" FontSize="11"
+                                                   Margin="2,4,0,2" Visibility="Collapsed" />
+                                        <StackPanel x:Name="SourceLinksList" />
+                                        <TextBlock x:Name="SourceStatusText" Visibility="Collapsed" Margin="2,2,0,0"
+                                                   Foreground="{DynamicResource BooMuted}" FontSize="11" TextWrapping="Wrap"
+                                                   AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                        <TextBlock x:Name="AnnotationDetail" Visibility="Collapsed" Margin="2,4,0,0"
+                                                   Foreground="{DynamicResource BooMuted}" FontSize="11" TextWrapping="Wrap"
+                                                   AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                                   AutomationProperties.LiveSetting="Polite" />
+                                    </StackPanel>
+                                </ScrollViewer>
                             </Grid>
                         </controls:BooSection>
 
                         <!-- Review action: an inline card above the composer while an action waits for Approve. -->
                         <controls:BooSection x:Name="ActionPreview" Grid.Row="2" Visibility="Collapsed" AutomationProperties.Name="Review action"
                                              Background="{DynamicResource BooCard}" BorderBrush="{DynamicResource BooAccent}" BorderThickness="1" CornerRadius="14" Padding="12,10" Margin="0,0,0,8">
-                            <StackPanel>
-                                <TextBlock x:Name="ReviewHeading" Text="Review action" Foreground="{DynamicResource BooAccent}" FontFamily="{StaticResource BooRounded}"
-                                           FontSize="14" FontWeight="SemiBold" AutomationProperties.HeadingLevel="Level2" />
-                                <TextBlock x:Name="ActionPreviewText" Foreground="{DynamicResource BooText}" FontFamily="{StaticResource BooFont}"
-                                           FontSize="12" TextWrapping="Wrap" Margin="0,3,0,6"
-                                           AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
-                                           AutomationProperties.LiveSetting="Assertive" />
-                                <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <ScrollViewer x:Name="ReviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                               Margin="0,0,0,6">
                                     <StackPanel>
+                                        <TextBlock x:Name="ReviewHeading" Text="Review action" Foreground="{DynamicResource BooAccent}" FontFamily="{StaticResource BooRounded}"
+                                                   FontSize="14" FontWeight="SemiBold" AutomationProperties.HeadingLevel="Level2" />
+                                        <TextBlock x:Name="ActionPreviewText" Foreground="{DynamicResource BooText}" FontFamily="{StaticResource BooFont}"
+                                                   FontSize="12" TextWrapping="Wrap" Margin="0,3,0,6"
+                                                   AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                                   AutomationProperties.LiveSetting="Assertive" />
+                                        <TextBlock x:Name="ActionBlockedReason" Visibility="Collapsed" Foreground="{DynamicResource BooAccent}"
+                                                   FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                   AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                                   AutomationProperties.LiveSetting="Polite" />
                                         <TextBlock Text="Requested target" Style="{StaticResource BooLabel}" FontSize="11" />
                                         <TextBox Text="{Binding RequestedTarget, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
                                                  Style="{StaticResource BooTextBox}" FontSize="12" Padding="8,5" AutomationProperties.Name="Requested target" />
@@ -376,11 +400,7 @@
                                         </ItemsControl>
                                     </StackPanel>
                                 </ScrollViewer>
-                                <TextBlock x:Name="ActionBlockedReason" Visibility="Collapsed" Foreground="{DynamicResource BooAccent}"
-                                           FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6"
-                                           AutomationProperties.Name="{Binding Text, RelativeSource={RelativeSource Self}}"
-                                           AutomationProperties.LiveSetting="Polite" />
-                                <WrapPanel>
+                                <WrapPanel Grid.Row="1">
                                     <Button x:Name="CancelButton" Content="_Cancel" ToolTip="Cancel proposed action (Alt+C)"
                                             AutomationProperties.Name="Cancel proposed action" Click="CancelButton_OnClick"
                                             Style="{StaticResource BooButton}" IsCancel="True" />
@@ -388,7 +408,7 @@
                                             AutomationProperties.Name="Approve proposed action" Click="ApproveButton_OnClick"
                                             Style="{StaticResource BooPrimaryButton}" IsDefault="False" />
                                 </WrapPanel>
-                            </StackPanel>
+                            </Grid>
                         </controls:BooSection>
 
                         <!-- Composer: the text box, Send, the big Talk pill, and the way out to a real window. -->
